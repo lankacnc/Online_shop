@@ -1838,7 +1838,7 @@ header{
 }
 
 .video-container {
-    display: none;
+    display: grid;
     grid-template-columns: repeat(
         auto-fit,
         minmax(280px, 1fr)
@@ -1925,18 +1925,22 @@ header{
 @media screen and (max-width: 480px) {
 
     .video-section {
+      display: none;
         padding: 25px 12px;
     }
 
     .video-section h2 {
+      display: none;
         font-size: 21px;
     }
 
     .video-container {
+      display: none;
         gap: 15px;
     }
 
     .video-card img {
+      display: none;
         aspect-ratio: 16 / 9;
     }
 

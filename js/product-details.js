@@ -1,11 +1,12 @@
 
 /* ==========================================
    LANKACNC - PRODUCT DETAILS PAGE
-   Screenshot Matching Version
+   Multiple Product Images + Gallery
 ========================================== */
 
 let currentProduct = null;
 let selectedOption = null;
+let productImages = [];
 
 // ==========================================
 // GET PRODUCT FROM URL
@@ -32,18 +33,73 @@ function escapeHTML(value) {
 }
 
 function safeURL(value) {
+
     const url = String(value || "").trim();
 
     if (
-        url.startsWith("https://") ||
-        url.startsWith("http://") ||
-        url.startsWith("images/") ||
-        url.startsWith("manuals/")
+        /^https?:\/\//i.test(url) ||
+        /^images\//i.test(url) ||
+        /^manuals\//i.test(url)
     ) {
         return url;
     }
 
     return "";
+}
+
+// ==========================================
+// GET PRODUCT IMAGES
+// Supports array, JSON string and comma-separated URLs
+// ==========================================
+
+function getProductImages(product) {
+
+    let images = product.images || [];
+
+    if (typeof images === "string") {
+
+        images = images.trim();
+
+        if (!images) {
+            images = [];
+        } else {
+
+            try {
+
+                const parsed = JSON.parse(images);
+
+                images = Array.isArray(parsed)
+                    ? parsed
+                    : [images];
+
+            } catch (error) {
+
+                images = images
+                    .split(/\n|,/)
+                    .map(url => url.trim())
+                    .filter(Boolean);
+
+            }
+        }
+    }
+
+    if (!Array.isArray(images)) {
+        images = [];
+    }
+
+    // Add main product image as fallback
+
+    if (product.image) {
+        images.unshift(product.image);
+    }
+
+    // Clean and remove duplicate images
+
+    return [...new Set(
+        images
+            .map(safeURL)
+            .filter(Boolean)
+    )];
 }
 
 // ==========================================
@@ -56,6 +112,10 @@ async function loadProductDetails() {
 
         if (!productSlug) {
             throw new Error("Product link is missing.");
+        }
+
+        if (!productContainer) {
+            throw new Error("Product container not found.");
         }
 
         productContainer.innerHTML =
@@ -71,19 +131,27 @@ async function loadProductDetails() {
             throw new Error("Product not found.");
         }
 
+        // Load product images
+
+        productImages = getProductImages(currentProduct);
+
         renderProductDetails();
 
     } catch (error) {
 
         console.error(error);
 
-        productContainer.innerHTML = `
-            <div class="product-error">
-                <h2>Product Not Found</h2>
-                <p>${escapeHTML(error.message)}</p>
-                <a href="index.html">Back to Products</a>
-            </div>
-        `;
+        if (productContainer) {
+
+            productContainer.innerHTML = `
+                <div class="product-error">
+                    <h2>Product Not Found</h2>
+                    <p>${escapeHTML(error.message)}</p>
+                    <a href="index.html">Back to Products</a>
+                </div>
+            `;
+
+        }
     }
 }
 
@@ -95,7 +163,7 @@ function renderProductDetails() {
 
     const product = currentProduct;
 
-    const image = safeURL(product.image);
+    const image = productImages[0] || "images/no-image.png";
 
     const oldPrice = Number(product.oldPrice) || 0;
 
@@ -114,102 +182,66 @@ function renderProductDetails() {
 
     productContainer.innerHTML = `
 
-// ======================================
-// PRODUCT IMAGE GALLERY
-// ======================================
-
-const mainImage = document.getElementById("details-image");
-
-const thumbnails = document.querySelectorAll(
-    ".product-thumbnail"
-);
-
-thumbnails.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const index = Number(button.dataset.imageIndex);
-
-        if (!productImages[index]) return;
-
-        mainImage.src = productImages[index];
-
-        thumbnails.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-    });
-
-});
-
         <div class="product-details">
 
-            <!-- PRODUCT IMAGE -->
+            <!-- PRODUCT IMAGE GALLERY -->
 
             <div class="product-details-image">
 
-    <div class="main-product-image">
+                <div class="main-product-image">
 
-        <img
-            src="${escapeHTML(image)}"
-            alt="${escapeHTML(product.name)}"
-            id="details-image"
-        >
-
-    </div>
-
-    ${
-        productImages.length > 1
-        ? `
-            <div class="product-image-thumbnails">
-
-                ${productImages.map((url, index) => `
-
-                    <button
-                        type="button"
-                        class="product-thumbnail ${index === 0 ? "active" : ""}"
-                        data-image-index="${index}"
-                        aria-label="View product image ${index + 1}"
+                    <img
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(product.name)}"
+                        id="details-image"
                     >
 
-                        <img
-                            src="${escapeHTML(url)}"
-                            alt="${escapeHTML(product.name)} image ${index + 1}"
-                        >
+                </div>
 
-                    </button>
+                ${
+                    productImages.length > 1
+                    ? `
 
-                `).join("")}
+                        <div class="product-image-thumbnails">
+
+                            ${productImages.map((url, index) => `
+
+                                <button
+                                    type="button"
+                                    class="product-thumbnail ${index === 0 ? "active" : ""}"
+                                    data-image-index="${index}"
+                                    aria-label="View product image ${index + 1}"
+                                >
+
+                                    <img
+                                        src="${escapeHTML(url)}"
+                                        alt="${escapeHTML(product.name)} image ${index + 1}"
+                                    >
+
+                                </button>
+
+                            `).join("")}
+
+                        </div>
+
+                    `
+                    : ""
+                }
 
             </div>
-        `
-        : ""
-    }
-
-</div>
 
 
             <!-- PRODUCT INFORMATION -->
 
             <div class="product-details-info">
 
-                <!-- PRODUCT NAME -->
-
                 <h1>
                     ${escapeHTML(product.name)}
                 </h1>
 
-
-                <!-- CATEGORY -->
-
                 <p class="product-category">
                     ${escapeHTML(product.category)}
                 </p>
-
-
-                <!-- RATING -->
 
                 <div class="product-rating">
                     ${escapeHTML(rating)}
@@ -281,21 +313,20 @@ thumbnails.forEach(button => {
                 </div>
 
 
-                <!-- PRODUCT DESCRIPTION -->
+                <!-- DESCRIPTION -->
 
-<div class="product-description">
+                <div class="product-description">
 
-    <h3>Product Description</h3>
+                    <h3>Product Description</h3>
 
-    <p>
-        ${escapeHTML(
-            product.description ||
-            "No description available."
-        )}
-    </p>
+                    <p>
+                        ${escapeHTML(
+                            product.description ||
+                            "No description available."
+                        )}
+                    </p>
 
-
-</div>
+                </div>
 
 
                 <!-- PRODUCT MANUALS -->
@@ -362,7 +393,6 @@ thumbnails.forEach(button => {
                         <button
                             type="button"
                             id="quantity-minus"
-                            aria-label="Decrease quantity"
                         >
                             -
                         </button>
@@ -378,7 +408,6 @@ thumbnails.forEach(button => {
                         <button
                             type="button"
                             id="quantity-plus"
-                            aria-label="Increase quantity"
                         >
                             +
                         </button>
@@ -391,9 +420,7 @@ thumbnails.forEach(button => {
                 <!-- TOTAL PRICE -->
 
                 <div class="product-total" id="product-total">
-
                     Rs. 0
-
                 </div>
 
 
@@ -406,7 +433,6 @@ thumbnails.forEach(button => {
                 >
 
                     <i class="fa-solid fa-cart-shopping"></i>
-
                     Add To Cart
 
                 </button>
@@ -416,6 +442,37 @@ thumbnails.forEach(button => {
         </div>
 
     `;
+
+
+    // ======================================
+    // PRODUCT IMAGE GALLERY EVENTS
+    // ======================================
+
+    const mainImage =
+        document.getElementById("details-image");
+
+    const thumbnails =
+        document.querySelectorAll(".product-thumbnail");
+
+    thumbnails.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const index = Number(button.dataset.imageIndex);
+
+            if (!productImages[index]) return;
+
+            mainImage.src = productImages[index];
+
+            thumbnails.forEach(item => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+        });
+
+    });
 
 
     // ======================================
@@ -700,7 +757,9 @@ function addProductToCart() {
 
             price: price,
 
-            image: currentProduct.image,
+            image: productImages[0] || "",
+
+            images: productImages,
 
             size: size,
 
@@ -733,15 +792,9 @@ function updateProductSEO(product) {
 
     const pageURL = window.location.href;
 
-    const productImages = (
-    Array.isArray(product.images) && product.images.length
-        ? product.images
-        : [product.image]
-)
-.map(safeURL)
-.filter(Boolean);
+    const images = getProductImages(product);
 
-const image = productImages[0] || "";
+    const imageURL = images[0] || "";
 
     document.title =
         product.name + " | LankaCNC.LK";
@@ -751,6 +804,8 @@ const image = productImages[0] || "";
         "Buy " + product.name + " from LankaCNC Sri Lanka.";
 
 
+    // META DESCRIPTION
+
     const metaDescription =
         document.querySelector('meta[name="description"]');
 
@@ -759,6 +814,8 @@ const image = productImages[0] || "";
     }
 
 
+    // CANONICAL URL
+
     const canonical =
         document.getElementById("canonical-url");
 
@@ -766,6 +823,8 @@ const image = productImages[0] || "";
         canonical.href = pageURL;
     }
 
+
+    // OPEN GRAPH
 
     const ogTitle =
         document.querySelector('meta[property="og:title"]');
@@ -800,7 +859,9 @@ const image = productImages[0] || "";
     }
 
 
+    // ======================================
     // PRODUCT SCHEMA
+    // ======================================
 
     const schema = {
 
@@ -810,9 +871,9 @@ const image = productImages[0] || "";
 
         "name": product.name,
 
-        "image": imageURL
-            ? [new URL(imageURL, window.location.href).href]
-            : [],
+        "image": images.map(url =>
+            new URL(url, window.location.href).href
+        ),
 
         "description": description,
 

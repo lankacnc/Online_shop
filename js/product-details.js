@@ -114,19 +114,81 @@ function renderProductDetails() {
 
     productContainer.innerHTML = `
 
+// ======================================
+// PRODUCT IMAGE GALLERY
+// ======================================
+
+const mainImage = document.getElementById("details-image");
+
+const thumbnails = document.querySelectorAll(
+    ".product-thumbnail"
+);
+
+thumbnails.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const index = Number(button.dataset.imageIndex);
+
+        if (!productImages[index]) return;
+
+        mainImage.src = productImages[index];
+
+        thumbnails.forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+    });
+
+});
+
         <div class="product-details">
 
             <!-- PRODUCT IMAGE -->
 
             <div class="product-details-image">
 
-                <img
-                    src="${escapeHTML(image)}"
-                    alt="${escapeHTML(product.name)}"
-                    id="details-image"
-                >
+    <div class="main-product-image">
+
+        <img
+            src="${escapeHTML(image)}"
+            alt="${escapeHTML(product.name)}"
+            id="details-image"
+        >
+
+    </div>
+
+    ${
+        productImages.length > 1
+        ? `
+            <div class="product-image-thumbnails">
+
+                ${productImages.map((url, index) => `
+
+                    <button
+                        type="button"
+                        class="product-thumbnail ${index === 0 ? "active" : ""}"
+                        data-image-index="${index}"
+                        aria-label="View product image ${index + 1}"
+                    >
+
+                        <img
+                            src="${escapeHTML(url)}"
+                            alt="${escapeHTML(product.name)} image ${index + 1}"
+                        >
+
+                    </button>
+
+                `).join("")}
 
             </div>
+        `
+        : ""
+    }
+
+</div>
 
 
             <!-- PRODUCT INFORMATION -->
@@ -671,7 +733,15 @@ function updateProductSEO(product) {
 
     const pageURL = window.location.href;
 
-    const imageURL = safeURL(product.image);
+    const productImages = (
+    Array.isArray(product.images) && product.images.length
+        ? product.images
+        : [product.image]
+)
+.map(safeURL)
+.filter(Boolean);
+
+const image = productImages[0] || "";
 
     document.title =
         product.name + " | LankaCNC.LK";

@@ -1533,10 +1533,10 @@ grid-template-columns:1fr;
 
    .hero {
         height: 70vh;
-    background: linear-gradient(
-        rgba(15,23,42,0.8),
-        rgba(15,23,42,0.8)
-    ),
+   background: linear-gradient(
+    rgba(204, 220, 252, 0.8),
+    rgba(204, 220, 252, 0.8)
+);
     url("images/hero.jpg") center/cover no-repeat;
     
     display: flex;
@@ -1710,7 +1710,7 @@ header{
     justify-content:space-between;
     position:sticky;
     top:0;
-    background:#111827;
+    background:#ccdcfc;
     padding:15px 20px;
     z-index:999;
 }

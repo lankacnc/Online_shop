@@ -20,7 +20,7 @@ html{
 
 body{
     font-family:'Poppins',sans-serif;
-    background:#d0dbf5;
+    background:white;
     color:#ffffff;
     overflow-x:hidden;
 }
@@ -476,7 +476,7 @@ PRODUCT CARD
 
 .card {
 position: relative;
-background: #425275;
+background: #111827;
 border: 1px solid #1f2937;
 border-radius: 15px;
 padding: 20px;

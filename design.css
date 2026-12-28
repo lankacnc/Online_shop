@@ -6,7 +6,7 @@
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-     background:#d0dbf5;
+     background:white;
     color: #172033;
 }
 /*=========================================
@@ -547,7 +547,7 @@ transition: 0.3s ease;
 }
 
 .design-content h2 {
-    color: white;
+    color: #111827;
     font-size: 14px;
     line-height: 1.35;
     margin-bottom: 7px;

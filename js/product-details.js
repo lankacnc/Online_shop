@@ -131,9 +131,7 @@ async function loadProductDetails() {
             throw new Error("Product not found.");
         }
 
-        // Load product images
-
-        productImages = getProductImages(currentProduct);
+        
 
         renderProductDetails();
 
@@ -164,6 +162,10 @@ function renderProductDetails() {
     const product = currentProduct;
 
     const image = productImages[0] || "images/no-image.png";
+
+   // Load product images
+
+        productImages = getProductImages(currentProduct);
 
     const oldPrice = Number(product.oldPrice) || 0;
 

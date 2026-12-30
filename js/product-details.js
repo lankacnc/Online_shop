@@ -184,53 +184,48 @@ function renderProductDetails() {
 
     productContainer.innerHTML = `
 
-        <div class="product-details">
 
-            <!-- PRODUCT IMAGE GALLERY -->
+<div class="product-details-image">
 
-            <div class="product-details-image">
+    <!-- MAIN PRODUCT IMAGE -->
+    <div class="main-product-image">
 
-                <div class="main-product-image">
+        <img
+            id="details-image"
+            src="${escapeHTML(image)}"
+            alt="${escapeHTML(product.name)}"
+        >
+
+    </div>
+
+    <!-- MULTIPLE PRODUCT IMAGES -->
+    ${
+        productImages.length > 1
+        ? `
+        <div class="product-image-thumbnails">
+
+            ${productImages.map((url, index) => `
+                <button
+                    type="button"
+                    class="product-thumbnail ${index === 0 ? "active" : ""}"
+                    data-image-index="${index}"
+                >
 
                     <img
-                        src="${escapeHTML(image)}"
-                        alt="${escapeHTML(product.name)}"
-                        id="details-image"
+                        src="${escapeHTML(url)}"
+                        alt="Product image ${index + 1}"
                     >
 
-                </div>
+                </button>
+            `).join("")}
 
-                ${
-                    productImages.length > 1
-                    ? `
+        </div>
+        `
+        : ""
+    }
 
-                        <div class="product-image-thumbnails">
+</div>
 
-                            ${productImages.map((url, index) => `
-
-                                <button
-                                    type="button"
-                                    class="product-thumbnail ${index === 0 ? "active" : ""}"
-                                    data-image-index="${index}"
-                                    aria-label="View product image ${index + 1}"
-                                >
-
-                                    <img
-                                        src="${escapeHTML(url)}"
-                                        alt="${escapeHTML(product.name)} image ${index + 1}"
-                                    >
-
-                                </button>
-
-                            `).join("")}
-
-                        </div>
-
-                    `
-                    : ""
-                }
-
-            </div>
 
 
             <!-- PRODUCT INFORMATION -->

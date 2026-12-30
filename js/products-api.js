@@ -4,7 +4,6 @@
 const PRODUCTS_API_URL =
   "https://script.google.com/macros/s/AKfycbxlVxfuHjX8DqqeJErgRDaLc-UiMmRsbeIS0s3J1YCFITVPl06-ohOiub1RK07XyuxC/exec";
 
-
 // =====================================
 // GET PRODUCTS FROM GOOGLE SHEETS
 // =====================================

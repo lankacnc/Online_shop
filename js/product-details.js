@@ -184,48 +184,53 @@ function renderProductDetails() {
 
     productContainer.innerHTML = `
 
+        <div class="product-details">
 
-<div class="product-details-image">
+            <!-- PRODUCT IMAGE GALLERY -->
 
-    <!-- MAIN PRODUCT IMAGE -->
-    <div class="main-product-image">
+            <div class="product-details-image">
 
-        <img
-            id="details-image"
-            src="${escapeHTML(image)}"
-            alt="${escapeHTML(product.name)}"
-        >
-
-    </div>
-
-    <!-- MULTIPLE PRODUCT IMAGES -->
-    ${
-        productImages.length > 1
-        ? `
-        <div class="product-image-thumbnails">
-
-            ${productImages.map((url, index) => `
-                <button
-                    type="button"
-                    class="product-thumbnail ${index === 0 ? "active" : ""}"
-                    data-image-index="${index}"
-                >
+                <div class="main-product-image">
 
                     <img
-                        src="${escapeHTML(url)}"
-                        alt="Product image ${index + 1}"
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(product.name)}"
+                        id="details-image"
                     >
 
-                </button>
-            `).join("")}
+                </div>
 
-        </div>
-        `
-        : ""
-    }
+                ${
+                    productImages.length > 1
+                    ? `
 
-</div>
+                        <div class="product-image-thumbnails">
 
+                            ${productImages.map((url, index) => `
+
+                                <button
+                                    type="button"
+                                    class="product-thumbnail ${index === 0 ? "active" : ""}"
+                                    data-image-index="${index}"
+                                    aria-label="View product image ${index + 1}"
+                                >
+
+                                    <img
+                                        src="${escapeHTML(url)}"
+                                        alt="${escapeHTML(product.name)} image ${index + 1}"
+                                    >
+
+                                </button>
+
+                            `).join("")}
+
+                        </div>
+
+                    `
+                    : ""
+                }
+
+            </div>
 
 
             <!-- PRODUCT INFORMATION -->
@@ -441,55 +446,35 @@ function renderProductDetails() {
     `;
 
 
+    // ======================================
+    // PRODUCT IMAGE GALLERY EVENTS
+    // ======================================
 
-// ======================================
-// PRODUCT IMAGE GALLERY EVENTS
-// ======================================
+    const mainImage =
+        document.getElementById("details-image");
 
-const mainImage =
-    document.getElementById("details-image");
+    const thumbnails =
+        document.querySelectorAll(".product-thumbnail");
 
-const thumbnails =
-    document.querySelectorAll(".product-thumbnail");
+    thumbnails.forEach(button => {
 
-// MAIN IMAGE ERROR HANDLING
+        button.addEventListener("click", () => {
 
-mainImage.onerror = function () {
+            const index = Number(button.dataset.imageIndex);
 
-    this.onerror = null;
+            if (!productImages[index]) return;
 
-    this.src = "images/no-image.png";
+            mainImage.src = productImages[index];
 
-};
+            thumbnails.forEach(item => {
+                item.classList.remove("active");
+            });
 
-// THUMBNAIL CLICK EVENT
-
-thumbnails.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const index =
-            Number(button.dataset.imageIndex);
-
-        if (!productImages[index]) return;
-
-        // Change main image
-
-        mainImage.src = productImages[index];
-
-        // Active thumbnail
-
-        thumbnails.forEach(item => {
-
-            item.classList.remove("active");
+            button.classList.add("active");
 
         });
 
-        button.classList.add("active");
-
     });
-
-});
 
 
     // ======================================

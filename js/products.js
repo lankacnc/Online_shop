@@ -97,6 +97,29 @@ function getFilteredProducts() {
 
 }
 
+
+
+// =====================================
+// SHOP NOW BUTTON
+// =====================================
+
+function shopNow() {
+
+    const productSection =
+        document.getElementById("product-list");
+
+    if (productSection) {
+
+        productSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+}
+
+
 // =====================================
 // LOAD PRODUCTS
 // =====================================

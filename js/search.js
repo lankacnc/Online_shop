@@ -1,65 +1,69 @@
+
+// =====================================
+// LANKACNC PRODUCT SEARCH
+// Works with Pagination + Category Filter
+// =====================================
+
 const searchInput = document.getElementById("search");
 const searchButton = document.getElementById("search-btn");
-const productList = document.getElementById("product-list");
 
+// =====================================
+// SEARCH PRODUCTS
+// =====================================
 
-// Search products while typing
 function searchProducts() {
 
-    const value = searchInput.value.trim().toLowerCase();
-    const cards = document.querySelectorAll(".card");
+    if (!searchInput) return;
 
-    cards.forEach(card => {
+    activeSearchTerm = searchInput.value
+        .trim()
+        .toLowerCase();
 
-        const title = card.querySelector("h3").textContent.toLowerCase();
+    currentPage = 1;
 
-        if (title.includes(value)) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
-        }
+    renderProducts();
 
-    });
 }
 
+// =====================================
+// SEARCH BUTTON
+// =====================================
 
-// Click Search → filter + scroll + clear
-searchButton.addEventListener("click", function() {
+if (searchButton) {
 
-    searchProducts();
-
-    productList.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-    // Clear search box
-    searchInput.value = "";
-
-});
-
-
-// Press Enter → filter + scroll + clear
-searchInput.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-
-        event.preventDefault();
+    searchButton.addEventListener("click", function () {
 
         searchProducts();
 
-        productList.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        document.getElementById("product-list")
+            ?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
 
-        // Clear search box
-        searchInput.value = "";
+    });
 
-    }
+}
 
-});
+// =====================================
+// SEARCH WHILE TYPING
+// =====================================
 
+if (searchInput) {
 
-// Search while typing — no scrolling
-searchInput.addEventListener("input", searchProducts);
+    searchInput.addEventListener("input", searchProducts);
+
+    // ENTER KEY
+    searchInput.addEventListener("keydown", function (event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            searchProducts();
+
+        }
+
+    });
+
+}

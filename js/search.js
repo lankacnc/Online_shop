@@ -1,29 +1,37 @@
 
-// =====================================
-// LANKACNC PRODUCT SEARCH
-// Works with Pagination + Category Filter
-// =====================================
+ // =====================================
+ // LANKACNC SEARCH ALL PRODUCTS
+ // Independent of Category Filter
+ // =====================================
 
 const searchInput = document.getElementById("search");
 const searchButton = document.getElementById("search-btn");
 
+
 // =====================================
-// SEARCH PRODUCTS
+// SEARCH ALL PRODUCTS
 // =====================================
 
 function searchProducts() {
 
     if (!searchInput) return;
 
+    // Get search keyword
     activeSearchTerm = searchInput.value
         .trim()
         .toLowerCase();
 
+    // Reset pagination
     currentPage = 1;
 
+    // Reset category filter
+    activeCategory = "all";
+
+    // Display matching products
     renderProducts();
 
 }
+
 
 // =====================================
 // SEARCH BUTTON
@@ -45,6 +53,7 @@ if (searchButton) {
 
 }
 
+
 // =====================================
 // SEARCH WHILE TYPING
 // =====================================
@@ -53,8 +62,7 @@ if (searchInput) {
 
     searchInput.addEventListener("input", searchProducts);
 
-    // ENTER KEY
-    searchInput.addEventListener("keydown", function (event) {
+    searchInput.addEventListener("keydown", function(event) {
 
         if (event.key === "Enter") {
 

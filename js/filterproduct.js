@@ -1,23 +1,23 @@
+
+// =====================================
+// LANKACNC CATEGORY FILTER
+// Works with Search + Pagination
+// =====================================
+
 function filterProducts(category) {
 
-    const cards = document.querySelectorAll(".card");
+    activeCategory = String(category || "All")
+        .trim()
+        .toLowerCase();
 
-    cards.forEach(card => {
+    currentPage = 1;
 
-        if (
-            category === "All" ||
-            card.dataset.category === category
-        ) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
-        }
+    renderProducts();
 
-    });
+    document.getElementById("product-list")
+        ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 
-    // Scroll to products
-    document.getElementById("product-list").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
 }

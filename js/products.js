@@ -57,6 +57,42 @@ function shuffleProducts(products) {
 
 }
 
+// =====================================
+// SEARCH + FILTER SETTINGS
+// =====================================
+
+let activeSearchTerm = "";
+let activeCategory = "all";
+
+
+// =====================================
+// FILTER PRODUCTS
+// =====================================
+
+function getFilteredProducts() {
+
+    return allProducts.filter(product => {
+
+        const name = String(product.name || "")
+            .toLowerCase();
+
+        const category = String(product.category || "")
+            .toLowerCase();
+
+        const matchesSearch =
+            name.includes(activeSearchTerm) ||
+            category.includes(activeSearchTerm);
+
+        const matchesCategory =
+            activeCategory === "all" ||
+            category === activeCategory;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+}
+
 
 // =====================================
 // LOAD PRODUCTS
@@ -106,7 +142,9 @@ async function displayProducts() {
 
 function renderProducts() {
 
-    const totalProducts = allProducts.length;
+    const filteredProducts = getFilteredProducts();
+
+    const totalProducts = filteredProducts.length;
 
     const totalPages =
         Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
@@ -122,8 +160,8 @@ function renderProducts() {
         );
 
     // CURRENT PAGE PRODUCTS
-    const currentProducts =
-        allProducts.slice(startIndex, endIndex);
+   const currentProducts =
+    filteredProducts.slice(startIndex, endIndex);
 
 
     // =====================================

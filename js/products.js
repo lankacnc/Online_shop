@@ -66,22 +66,26 @@ let activeCategory = "all";
 
 
 // =====================================
-// FILTER PRODUCTS
+// GET FILTERED PRODUCTS
 // =====================================
 
 function getFilteredProducts() {
 
     return allProducts.filter(product => {
 
-        const name = String(product.name || "")
-            .toLowerCase();
-
-        const category = String(product.category || "")
-            .toLowerCase();
+        // Search all product information
+        const searchText = [
+            product.name,
+            product.category,
+            product.description,
+            product.id
+        ].join(" ").toLowerCase();
 
         const matchesSearch =
-            name.includes(activeSearchTerm) ||
-            category.includes(activeSearchTerm);
+            searchText.includes(activeSearchTerm);
+
+        const category =
+            String(product.category || "").trim().toLowerCase();
 
         const matchesCategory =
             activeCategory === "all" ||
@@ -92,7 +96,6 @@ function getFilteredProducts() {
     });
 
 }
-
 
 // =====================================
 // LOAD PRODUCTS
@@ -149,7 +152,13 @@ function renderProducts() {
     const totalPages =
         Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
 
-    // START AND END
+    // Reset page if outside available range
+    if (totalPages === 0) {
+        currentPage = 1;
+    } else if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
     const startIndex =
         (currentPage - 1) * PRODUCTS_PER_PAGE;
 
@@ -159,11 +168,10 @@ function renderProducts() {
             totalProducts
         );
 
-    // CURRENT PAGE PRODUCTS
-   const currentProducts =
-    filteredProducts.slice(startIndex, endIndex);
+    const currentProducts =
+        filteredProducts.slice(startIndex, endIndex);
 
-
+ 
     // =====================================
     // PRODUCT CARDS
     // =====================================
@@ -371,9 +379,11 @@ function renderPagination(totalProducts, totalPages) {
 
 function changePage(page) {
 
+    const filteredProducts = getFilteredProducts();
+
     const totalPages =
         Math.ceil(
-            allProducts.length / PRODUCTS_PER_PAGE
+            filteredProducts.length / PRODUCTS_PER_PAGE
         );
 
     if (page < 1 || page > totalPages) {
@@ -384,14 +394,12 @@ function changePage(page) {
 
     renderProducts();
 
-    // SCROLL TO PRODUCT SECTION
     productContainer.scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 
 }
-
 
 // =====================================
 // START

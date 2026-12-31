@@ -446,35 +446,55 @@ function renderProductDetails() {
     `;
 
 
-    // ======================================
-    // PRODUCT IMAGE GALLERY EVENTS
-    // ======================================
 
-    const mainImage =
-        document.getElementById("details-image");
+// ======================================
+// PRODUCT IMAGE GALLERY EVENTS
+// ======================================
 
-    const thumbnails =
-        document.querySelectorAll(".product-thumbnail");
+const mainImage =
+    document.getElementById("details-image");
 
-    thumbnails.forEach(button => {
+const thumbnails =
+    document.querySelectorAll(".product-thumbnail");
 
-        button.addEventListener("click", () => {
+// MAIN IMAGE ERROR HANDLING
 
-            const index = Number(button.dataset.imageIndex);
+mainImage.onerror = function () {
 
-            if (!productImages[index]) return;
+    this.onerror = null;
 
-            mainImage.src = productImages[index];
+    this.src = "images/no-image.png";
 
-            thumbnails.forEach(item => {
-                item.classList.remove("active");
-            });
+};
 
-            button.classList.add("active");
+// THUMBNAIL CLICK EVENT
+
+thumbnails.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const index =
+            Number(button.dataset.imageIndex);
+
+        if (!productImages[index]) return;
+
+        // Change main image
+
+        mainImage.src = productImages[index];
+
+        // Active thumbnail
+
+        thumbnails.forEach(item => {
+
+            item.classList.remove("active");
 
         });
 
+        button.classList.add("active");
+
     });
+
+});
 
 
     // ======================================

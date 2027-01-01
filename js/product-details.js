@@ -1,7 +1,7 @@
 
 /* ==========================================
-   LANKACNC - PRODUCT DETAILS PAGE
-   Multiple Product Images + Gallery
+   LANKACNC - PROFESSIONAL PRODUCT DETAILS
+   Google Sheets + Gallery + Cart + SEO
 ========================================== */
 
 let currentProduct = null;
@@ -23,6 +23,7 @@ const productContainer =
 // ==========================================
 
 function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -30,7 +31,12 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[char]);
+
 }
+
+// ==========================================
+// SAFE URL
+// ==========================================
 
 function safeURL(value) {
 
@@ -45,74 +51,111 @@ function safeURL(value) {
     }
 
     return "";
+
 }
 
 // ==========================================
-// GET PRODUCT IMAGES
-// Supports array, JSON string and comma-separated URLs
+// PARSE JSON DATA
+// Supports arrays and JSON strings
 // ==========================================
 
+function parseProductData(value) {
+
+    if (Array.isArray(value)) {
+        return value;
+    }
+
+    if (typeof value === "string") {
+
+        try {
+
+            const parsed = JSON.parse(value);
+
+            return Array.isArray(parsed)
+                ? parsed
+                : [];
+
+        } catch (error) {
+
+            return [];
+
+        }
+
+    }
+
+    return [];
+
+}
+
+// ==========================================
+// FORMAT PRICE
+// ==========================================
+
+function formatPrice(value) {
+
+    return Number(value || 0).toLocaleString("en-US");
+
+}
+
+// ==========================================
+// PRODUCT IMAGES
+// ==========================================
 
 function getProductImages(product) {
 
     let images = [];
 
     // Main image
+
     if (product.image) {
         images.push(product.image);
     }
 
     // Additional images
+
     let extraImages = product.images || [];
 
     if (typeof extraImages === "string") {
 
         try {
+
             extraImages = JSON.parse(extraImages);
+
         } catch (error) {
+
             extraImages = extraImages
                 .split(/[\n,]+/)
                 .map(url => url.trim());
+
         }
+
     }
 
     if (Array.isArray(extraImages)) {
+
         images.push(...extraImages);
+
     }
 
-    // Remove empty and duplicate URLs
+    // Remove invalid and duplicate images
+
     return [...new Set(
+
         images
             .map(url => safeURL(url))
             .filter(Boolean)
+
     )];
+
 }
 
-
 // ==========================================
-// LOAD PRODUCT
-// ==========================================
-
-async function loadProductDetails() {
-   showProductLoading();
-
-const products = await getLankaCNCProducts();
-
-    try {
-
-        if (!productSlug) {
-            throw new Error("Product link is missing.");
-        }
-
-        if (!productContainer) {
-            throw new Error("Product container not found.");
-        }
-
-        // ==========================================
-// SHOW PRODUCT LOADING ANIMATION
+// SHOW LOADING ANIMATION
 // ==========================================
 
 function showProductLoading() {
+
+    if (!productContainer) return;
 
     productContainer.innerHTML = `
 
@@ -122,7 +165,9 @@ function showProductLoading() {
 
             <h3>Loading Product Details</h3>
 
-            <p>Please wait while we load product information...</p>
+            <p>
+                Please wait while we load product information...
+            </p>
 
             <div class="loading-progress">
                 <span></span>
@@ -134,38 +179,155 @@ function showProductLoading() {
 
 }
 
+// ==========================================
+// LOAD PRODUCT
+// ==========================================
+
+async function loadProductDetails() {
+
+    try {
+
+        if (!productContainer) {
+            throw new Error("Product container not found.");
+        }
+
+        showProductLoading();
+
+        if (!productSlug) {
+            throw new Error("Product link is missing.");
+        }
+
+        // Only ONE API call
+
+        if (typeof getLankaCNCProducts !== "function") {
+            throw new Error("Product API function not found.");
+        }
+
         const products = await getLankaCNCProducts();
 
+        if (!Array.isArray(products)) {
+            throw new Error("Unable to load product data.");
+        }
+
         currentProduct = products.find(product =>
+
             createSlug(product.name) === productSlug
+
         );
 
         if (!currentProduct) {
             throw new Error("Product not found.");
         }
 
-         // Load product images
+        // Load images
 
         productImages = getProductImages(currentProduct);
+
+        // Render product
 
         renderProductDetails();
 
     } catch (error) {
 
-        console.error(error);
+        console.error("LankaCNC Product Error:", error);
 
         if (productContainer) {
 
             productContainer.innerHTML = `
+
                 <div class="product-error">
+
                     <h2>Product Not Found</h2>
+
                     <p>${escapeHTML(error.message)}</p>
-                    <a href="index.html">Back to Products</a>
+
+                    <a href="index.html">
+                        Back to Products
+                    </a>
+
                 </div>
+
             `;
 
         }
+
     }
+
+}
+
+// ==========================================
+// GET PRODUCT OPTIONS
+// ==========================================
+
+function getProductOptions(product) {
+
+    return parseProductData(product.options);
+
+}
+
+// ==========================================
+// GET CURRENT PRICE
+// ==========================================
+
+function getCurrentPrice() {
+
+    if (selectedOption) {
+
+        return Number(selectedOption.price) || 0;
+
+    }
+
+    return Number(currentProduct?.price) || 0;
+
+}
+
+// ==========================================
+// GET CURRENT STOCK
+// ==========================================
+
+function getCurrentStock() {
+
+    if (!currentProduct) return 0;
+
+    const rawStock = selectedOption
+        ? selectedOption.stock ?? currentProduct.stock
+        : currentProduct.stock;
+
+    // Missing stock field means stock is not specified.
+    // Do not incorrectly mark such products as out of stock.
+
+    if (
+        rawStock === undefined ||
+        rawStock === null ||
+        String(rawStock).trim() === ""
+    ) {
+        return Infinity;
+    }
+
+    const stock = Number(rawStock);
+
+    return Number.isFinite(stock)
+        ? Math.max(0, stock)
+        : Infinity;
+
+}
+
+// ==========================================
+// GET STOCK TEXT
+// ==========================================
+
+function getStockText() {
+
+    const stock = getCurrentStock();
+
+    if (stock === Infinity) {
+        return "Stock available";
+    }
+
+    return stock > 0
+        ? `In Stock (${stock} available)`
+        : "Out of Stock";
+
 }
 
 // ==========================================
@@ -178,28 +340,37 @@ function renderProductDetails() {
 
     const image = productImages[0] || "images/no-image.png";
 
-  
-
-    const oldPrice = Number(product.oldPrice) || 0;
-
-    const options = Array.isArray(product.options)
-        ? product.options
-        : [];
+    const options = getProductOptions(product);
 
     selectedOption = options.length
         ? options[0]
         : null;
 
-    const manual1 = safeURL(product.manualPdf1);
-    const manual2 = safeURL(product.manualPdf2);
+    const oldPrice = Number(product.oldPrice) || 0;
+
+    const currentPrice = getCurrentPrice();
+
+    const discount = Number(product.discount) || 0;
 
     const rating = product.rating || "★★★★★";
+
+    const manual1 = safeURL(product.manualPdf1);
+
+    const manual2 = safeURL(product.manualPdf2);
+
+    // Optional features and specifications
+
+    const features = parseProductData(product.features);
+
+    const specifications = parseProductData(
+        product.specifications
+    );
 
     productContainer.innerHTML = `
 
         <div class="product-details">
 
-            <!-- PRODUCT IMAGE GALLERY -->
+            <!-- IMAGE GALLERY -->
 
             <div class="product-details-image">
 
@@ -245,7 +416,6 @@ function renderProductDetails() {
 
             </div>
 
-
             <!-- PRODUCT INFORMATION -->
 
             <div class="product-details-info">
@@ -255,37 +425,47 @@ function renderProductDetails() {
                 </h1>
 
                 <p class="product-category">
-                    ${escapeHTML(product.category)}
+                    ${escapeHTML(product.category || "")}
                 </p>
 
                 <div class="product-rating">
                     ${escapeHTML(rating)}
                 </div>
 
+                ${
+                    discount > 0
+                    ? `
+                        <div class="product-discount">
+                            ${discount <= 1
+                                ? Math.round(discount * 100)
+                                : Math.round(discount)
+                            }% Off
+                        </div>
+                    `
+                    : ""
+                }
 
                 <!-- PRICE -->
 
                 <div class="product-details-price">
 
                     ${
-                        oldPrice > 0 &&
-                        oldPrice > Number(
-                            selectedOption
-                                ? selectedOption.price
-                                : product.price
-                        )
-                        ? `<del>Rs. ${oldPrice.toLocaleString()}</del>`
+                        oldPrice > currentPrice
+                        ? `
+                            <del>
+                                Rs. ${formatPrice(oldPrice)}
+                            </del>
+                        `
                         : ""
                     }
 
                     <strong id="details-price">
-                        Rs. 0
+                        Rs. ${formatPrice(currentPrice)}
                     </strong>
 
                 </div>
 
-
-                <!-- PRODUCT OPTIONS -->
+                <!-- OPTIONS -->
 
                 ${
                     options.length
@@ -303,8 +483,8 @@ function renderProductDetails() {
 
                                     <option value="${index}">
 
-                                        ${escapeHTML(option.size)}
-                                        - Rs. ${Number(option.price).toLocaleString()}
+                                        ${escapeHTML(option.size || option.name || "Option " + (index + 1))}
+                                        - Rs. ${formatPrice(option.price)}
 
                                     </option>
 
@@ -318,17 +498,12 @@ function renderProductDetails() {
                     : ""
                 }
 
-
                 <!-- STOCK -->
 
-                <div class="product-stock">
-
-                    <span id="details-stock"></span>
-
-                </div>
-
-
-               
+                <div
+                    class="product-stock"
+                    id="details-stock"
+                ></div>
 
                 <!-- PRODUCT MANUALS -->
 
@@ -341,7 +516,6 @@ function renderProductDetails() {
                             ${
                                 manual1
                                 ? `
-
                                     <a
                                         href="${escapeHTML(manual1)}"
                                         target="_blank"
@@ -351,7 +525,6 @@ function renderProductDetails() {
                                         <i class="fa-solid fa-file-pdf"></i>
                                         View / Download Manual 1
                                     </a>
-
                                 `
                                 : ""
                             }
@@ -359,7 +532,6 @@ function renderProductDetails() {
                             ${
                                 manual2
                                 ? `
-
                                     <a
                                         href="${escapeHTML(manual2)}"
                                         target="_blank"
@@ -369,7 +541,6 @@ function renderProductDetails() {
                                         <i class="fa-solid fa-file-pdf"></i>
                                         View / Download Manual 2
                                     </a>
-
                                 `
                                 : ""
                             }
@@ -379,7 +550,6 @@ function renderProductDetails() {
                     `
                     : ""
                 }
-
 
                 <!-- QUANTITY -->
 
@@ -394,8 +564,9 @@ function renderProductDetails() {
                         <button
                             type="button"
                             id="quantity-minus"
+                            aria-label="Decrease quantity"
                         >
-                            -
+                            −
                         </button>
 
                         <input
@@ -404,11 +575,13 @@ function renderProductDetails() {
                             value="1"
                             min="1"
                             step="1"
+                            inputmode="numeric"
                         >
 
                         <button
                             type="button"
                             id="quantity-plus"
+                            aria-label="Increase quantity"
                         >
                             +
                         </button>
@@ -417,13 +590,14 @@ function renderProductDetails() {
 
                 </div>
 
+                <!-- TOTAL -->
 
-                <!-- TOTAL PRICE -->
-
-                <div class="product-total" id="product-total">
-                    Rs. 0
+                <div
+                    class="product-total"
+                    id="product-total"
+                >
+                    Rs. ${formatPrice(currentPrice)}
                 </div>
-
 
                 <!-- ADD TO CART -->
 
@@ -437,98 +611,203 @@ function renderProductDetails() {
                     Add To Cart
 
                 </button>
-                
-
-            </div>
-
 
             </div>
 
         </div>
-         <!-- DESCRIPTION -->
+
+        <!-- DESCRIPTION -->
+
+        <div class="product-description">
+
+            <h3>Product Description</h3>
+
+            <div class="description-content">${escapeHTML(
+                product.description ||
+                "No description available."
+            )}</div>
+
+        </div>
+
+        <!-- KEY FEATURES -->
+
+        ${
+            features.length
+            ? `
 
                 <div class="product-description">
 
-                   <h3>Product Description</h3>
+                    <h3>Key Features</h3>
 
-                   <div class="description-content">
-                    ${escapeHTML(
-                     product.description ||
-                     "No description available."
-                    )}
+                    <ul class="product-feature-list">
+
+                        ${features.map(feature => `
+
+                            <li>
+                                ${escapeHTML(
+                                    typeof feature === "object"
+                                        ? feature.name || feature.value || ""
+                                        : feature
+                                )}
+                            </li>
+
+                        `).join("")}
+
+                    </ul>
+
                 </div>
+
+            `
+            : ""
+        }
+
+        <!-- SPECIFICATIONS -->
+
+        ${
+            specifications.length
+            ? `
+
+                <div class="product-specifications">
+
+                    <h3>Product Specifications</h3>
+
+                    <table>
+
+                        <tbody>
+
+                            ${specifications.map(spec => `
+
+                                <tr>
+
+                                    <td>
+                                        ${escapeHTML(spec.name || spec.key || "")}
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(spec.value || "")}
+                                    </td>
+
+                                </tr>
+
+                            `).join("")}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `
+            : ""
+        }
 
     `;
 
+    // Initialize product events
 
+    initializeProductGallery();
 
-// ======================================
-// PRODUCT IMAGE GALLERY EVENTS
-// ======================================
-
-const mainImage =
-    document.getElementById("details-image");
-
-const thumbnails =
-    document.querySelectorAll(".product-thumbnail");
-
-// MAIN IMAGE ERROR HANDLING
-
-mainImage.onerror = function () {
-
-    this.onerror = null;
-
-    this.src = "images/no-image.png";
-
-};
-
-// THUMBNAIL CLICK EVENT
-
-thumbnails.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const index =
-            Number(button.dataset.imageIndex);
-
-        if (!productImages[index]) return;
-
-        // Change main image
-
-        mainImage.src = productImages[index];
-
-        // Active thumbnail
-
-        thumbnails.forEach(item => {
-
-            item.classList.remove("active");
-
-        });
-
-        button.classList.add("active");
-
-    });
-
-});
-
-
-    // ======================================
-    // INITIALIZE PRODUCT
-    // ======================================
+    initializeProductEvents();
 
     updateProductOptionDisplay();
 
-    updateProductTotal();
-
     updateProductSEO(product);
 
+}
 
-    // ======================================
-    // OPTION CHANGE
-    // ======================================
+// ==========================================
+// PRODUCT IMAGE GALLERY
+// ==========================================
+
+function initializeProductGallery() {
+
+    const mainImage =
+        document.getElementById("details-image");
+
+    const thumbnails =
+        document.querySelectorAll(".product-thumbnail");
+
+    if (!mainImage) return;
+
+    // Main image error handling
+
+    mainImage.onerror = function () {
+
+        this.onerror = null;
+
+        this.src = "images/no-image.png";
+
+    };
+
+    // Thumbnail click
+
+    thumbnails.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const index =
+                Number(button.dataset.imageIndex);
+
+            if (!productImages[index]) return;
+
+            mainImage.src = productImages[index];
+
+            thumbnails.forEach(item => {
+
+                item.classList.remove("active");
+
+            });
+
+            button.classList.add("active");
+
+        });
+
+    });
+
+    // Thumbnail image error handling
+
+    thumbnails.forEach(button => {
+
+        const img = button.querySelector("img");
+
+        if (img) {
+
+            img.onerror = function () {
+
+                this.onerror = null;
+
+                this.src = "images/no-image.png";
+
+            };
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// INITIALIZE PRODUCT EVENTS
+// ==========================================
+
+function initializeProductEvents() {
 
     const optionSelect =
         document.getElementById("details-option");
+
+    const quantityInput =
+        document.getElementById("details-quantity");
+
+    const minusButton =
+        document.getElementById("quantity-minus");
+
+    const plusButton =
+        document.getElementById("quantity-plus");
+
+    const addButton =
+        document.getElementById("details-add-cart");
+
+    // OPTION CHANGE
 
     if (optionSelect) {
 
@@ -536,115 +815,67 @@ thumbnails.forEach(button => {
 
             const index = Number(optionSelect.value);
 
-            selectedOption = options[index];
+            const options = getProductOptions(currentProduct);
 
-            document.getElementById("details-quantity").value = 1;
+            selectedOption = options[index] || null;
+
+            quantityInput.value = 1;
 
             updateProductOptionDisplay();
 
-            updateProductTotal();
-
-            updateProductSEO(product);
+            updateProductSEO(currentProduct);
 
         });
 
     }
 
-
-    // ======================================
     // QUANTITY MINUS
-    // ======================================
 
-    document
-        .getElementById("quantity-minus")
-        .addEventListener("click", () => {
+    minusButton.addEventListener("click", () => {
 
-            const input =
-                document.getElementById("details-quantity");
+        let quantity = Number(quantityInput.value) || 1;
 
-            let quantity = Number(input.value) || 1;
+        if (quantity > 1) {
 
-            if (quantity > 1) {
+            quantityInput.value = quantity - 1;
 
-                input.value = quantity - 1;
+            updateProductTotal();
 
-                updateProductTotal();
+        }
 
-            }
+    });
 
-        });
-
-
-    // ======================================
     // QUANTITY PLUS
-    // ======================================
 
-    document
-        .getElementById("quantity-plus")
-        .addEventListener("click", () => {
+    plusButton.addEventListener("click", () => {
 
-            const input =
-                document.getElementById("details-quantity");
+        let quantity = Number(quantityInput.value) || 1;
 
-            let quantity = Number(input.value) || 1;
+        const stock = getCurrentStock();
 
-            const stock = getCurrentStock();
+        if (quantity < stock) {
 
-            if (quantity < stock) {
+            quantityInput.value = quantity + 1;
 
-                input.value = quantity + 1;
+            updateProductTotal();
 
-                updateProductTotal();
+        } else {
 
-            } else {
+            alert("Maximum available stock reached.");
 
-                alert("Maximum available stock reached.");
+        }
 
-            }
+    });
 
-        });
-
-
-    // ======================================
     // MANUAL QUANTITY INPUT
-    // ======================================
 
-    document
-        .getElementById("details-quantity")
-        .addEventListener("input", updateProductTotal);
+    quantityInput.addEventListener("input", updateProductTotal);
 
+    quantityInput.addEventListener("change", updateProductTotal);
 
-    // ======================================
     // ADD TO CART
-    // ======================================
 
-    document
-        .getElementById("details-add-cart")
-        .addEventListener("click", addProductToCart);
-
-}
-
-// ==========================================
-// GET CURRENT PRICE
-// ==========================================
-
-function getCurrentPrice() {
-
-    return selectedOption
-        ? Number(selectedOption.price) || 0
-        : Number(currentProduct.price) || 0;
-
-}
-
-// ==========================================
-// GET CURRENT STOCK
-// ==========================================
-
-function getCurrentStock() {
-
-    return selectedOption
-        ? Number(selectedOption.stock) || 0
-        : Number(currentProduct.stock) || 0;
+    addButton.addEventListener("click", addProductToCart);
 
 }
 
@@ -669,15 +900,29 @@ function updateProductOptionDisplay() {
     const addButton =
         document.getElementById("details-add-cart");
 
-    priceElement.textContent =
-        "Rs. " + price.toLocaleString();
+    if (priceElement) {
 
-    stockElement.textContent =
-        stock > 0
-            ? "In Stock"
-            : "Out of Stock";
+        priceElement.textContent =
+            "Rs. " + formatPrice(price);
 
-    addButton.disabled = stock <= 0;
+    }
+
+    if (stockElement) {
+
+        stockElement.textContent = getStockText();
+
+        stockElement.classList.toggle(
+            "out-of-stock",
+            stock <= 0
+        );
+
+    }
+
+    if (addButton) {
+
+        addButton.disabled = stock <= 0;
+
+    }
 
     updateProductTotal();
 
@@ -706,11 +951,15 @@ function updateProductTotal() {
     const price = getCurrentPrice();
 
     if (!Number.isInteger(quantity) || quantity < 1) {
+
         quantity = 1;
+
     }
 
-    if (stock > 0 && quantity > stock) {
+    if (stock !== Infinity && quantity > stock) {
+
         quantity = stock;
+
     }
 
     quantityInput.value = quantity;
@@ -718,7 +967,7 @@ function updateProductTotal() {
     const total = price * quantity;
 
     totalElement.textContent =
-        "Rs. " + total.toLocaleString();
+        "Rs. " + formatPrice(total);
 
 }
 
@@ -744,6 +993,7 @@ function addProductToCart() {
         alert("Please enter a valid quantity.");
 
         return;
+
     }
 
     if (quantity > stock) {
@@ -751,38 +1001,69 @@ function addProductToCart() {
         alert("Sorry! Requested quantity is not available.");
 
         return;
+
     }
 
-    const cart = JSON.parse(
-        localStorage.getItem("cart") || "[]"
-    );
+    if (stock <= 0) {
+
+        alert("Sorry! This product is out of stock.");
+
+        return;
+
+    }
+
+    let cart = [];
+
+    try {
+
+        cart = JSON.parse(
+            localStorage.getItem("cart") || "[]"
+        );
+
+        if (!Array.isArray(cart)) {
+            cart = [];
+        }
+
+    } catch (error) {
+
+        cart = [];
+
+    }
 
     const size = selectedOption
-        ? selectedOption.size
+        ? selectedOption.size || selectedOption.name || ""
         : "";
+
+    // Find existing product with same option
 
     const existingProduct = cart.find(item =>
 
-        Number(item.id) === Number(currentProduct.id) &&
+        String(item.id) === String(currentProduct.id) &&
 
         String(item.size || "") === String(size)
 
     );
 
-
     if (existingProduct) {
 
-        if (
-            Number(existingProduct.quantity) + quantity > stock
-        ) {
+        const newQuantity =
+            Number(existingProduct.quantity || 0) + quantity;
+
+        if (newQuantity > stock) {
 
             alert("Not enough stock available.");
 
             return;
+
         }
 
-        existingProduct.quantity =
-            Number(existingProduct.quantity) + quantity;
+        existingProduct.quantity = newQuantity;
+
+        existingProduct.price = price;
+
+        existingProduct.name = currentProduct.name;
+
+        existingProduct.image = productImages[0] || "";
 
     } else {
 
@@ -806,14 +1087,32 @@ function addProductToCart() {
 
     }
 
-
     // SAVE CART
 
-    localStorage.setItem(
-        "cart",
-        JSON.stringify(cart)
-    );
+    try {
 
+        localStorage.setItem(
+            "cart",
+            JSON.stringify(cart)
+        );
+
+    } catch (error) {
+
+        alert("Unable to save cart. Please check browser storage.");
+
+        console.error(error);
+
+        return;
+
+    }
+
+    // Update cart count if homepage function exists
+
+    if (typeof updateCartCount === "function") {
+
+        updateCartCount();
+
+    }
 
     alert("Product added to cart successfully!");
 
@@ -837,68 +1136,88 @@ function updateProductSEO(product) {
         product.name + " | LankaCNC.LK";
 
     const description =
-        product.description ||
+        String(product.description || "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 300) ||
         "Buy " + product.name + " from LankaCNC Sri Lanka.";
-
 
     // META DESCRIPTION
 
-    const metaDescription =
+    let metaDescription =
         document.querySelector('meta[name="description"]');
 
-    if (metaDescription) {
-        metaDescription.content = description;
+    if (!metaDescription) {
+
+        metaDescription = document.createElement("meta");
+
+        metaDescription.name = "description";
+
+        document.head.appendChild(metaDescription);
+
     }
 
+    metaDescription.content = description;
 
     // CANONICAL URL
 
-    const canonical =
+    let canonical =
         document.getElementById("canonical-url");
 
-    if (canonical) {
-        canonical.href = pageURL;
+    if (!canonical) {
+
+        canonical = document.createElement("link");
+
+        canonical.id = "canonical-url";
+
+        canonical.rel = "canonical";
+
+        document.head.appendChild(canonical);
+
     }
 
+    canonical.href = pageURL;
 
     // OPEN GRAPH
 
-    const ogTitle =
-        document.querySelector('meta[property="og:title"]');
+    function setMeta(property, content) {
 
-    const ogDescription =
-        document.querySelector('meta[property="og:description"]');
+        let element = document.querySelector(
+            `meta[property="${property}"]`
+        );
 
-    const ogImage =
-        document.querySelector('meta[property="og:image"]');
+        if (!element) {
 
-    const ogURL =
-        document.querySelector('meta[property="og:url"]');
+            element = document.createElement("meta");
 
+            element.setAttribute("property", property);
 
-    if (ogTitle) {
-        ogTitle.content = product.name;
-    }
+            document.head.appendChild(element);
 
-    if (ogDescription) {
-        ogDescription.content = description;
-    }
+        }
 
-    if (ogImage && imageURL) {
-
-        ogImage.content =
-            new URL(imageURL, window.location.href).href;
+        element.content = content;
 
     }
 
-    if (ogURL) {
-        ogURL.content = pageURL;
+    setMeta("og:title", product.name);
+
+    setMeta("og:description", description);
+
+    setMeta("og:url", pageURL);
+
+    setMeta("og:type", "product");
+
+    if (imageURL) {
+
+        setMeta(
+            "og:image",
+            new URL(imageURL, window.location.href).href
+        );
+
     }
 
-
-    // ======================================
-    // PRODUCT SCHEMA
-    // ======================================
+    // PRODUCT STRUCTURED DATA
 
     const schema = {
 
@@ -909,7 +1228,9 @@ function updateProductSEO(product) {
         "name": product.name,
 
         "image": images.map(url =>
+
             new URL(url, window.location.href).href
+
         ),
 
         "description": description,
@@ -928,28 +1249,39 @@ function updateProductSEO(product) {
 
             "@type": "Offer",
 
+            "url": pageURL,
+
             "priceCurrency": "LKR",
 
             "price": String(getCurrentPrice()),
 
             "availability": getCurrentStock() > 0
+
                 ? "https://schema.org/InStock"
+
                 : "https://schema.org/OutOfStock"
 
         }
 
     };
 
-
-    const schemaElement =
+    let schemaElement =
         document.getElementById("product-schema");
 
-    if (schemaElement) {
+    if (!schemaElement) {
 
-        schemaElement.textContent =
-            JSON.stringify(schema);
+        schemaElement = document.createElement("script");
+
+        schemaElement.id = "product-schema";
+
+        schemaElement.type = "application/ld+json";
+
+        document.head.appendChild(schemaElement);
 
     }
+
+    schemaElement.textContent =
+        JSON.stringify(schema);
 
 }
 

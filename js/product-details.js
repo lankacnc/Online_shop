@@ -52,55 +52,42 @@ function safeURL(value) {
 // Supports array, JSON string and comma-separated URLs
 // ==========================================
 
+
 function getProductImages(product) {
 
-    let images = product.images || [];
+    let images = [];
 
-    if (typeof images === "string") {
+    // Main image
+    if (product.image) {
+        images.push(product.image);
+    }
 
-        images = images.trim();
+    // Additional images
+    let extraImages = product.images || [];
 
-        if (!images) {
-            images = [];
-        } else {
+    if (typeof extraImages === "string") {
 
-            try {
-
-                const parsed = JSON.parse(images);
-
-                images = Array.isArray(parsed)
-                    ? parsed
-                    : [images];
-
-            } catch (error) {
-
-                images = images
-                    .split(/\n|,/)
-                    .map(url => url.trim())
-                    .filter(Boolean);
-
-            }
+        try {
+            extraImages = JSON.parse(extraImages);
+        } catch (error) {
+            extraImages = extraImages
+                .split(/[\n,]+/)
+                .map(url => url.trim());
         }
     }
 
-    if (!Array.isArray(images)) {
-        images = [];
+    if (Array.isArray(extraImages)) {
+        images.push(...extraImages);
     }
 
-    // Add main product image as fallback
-
-    if (product.image) {
-        images.unshift(product.image);
-    }
-
-    // Clean and remove duplicate images
-
+    // Remove empty and duplicate URLs
     return [...new Set(
         images
-            .map(safeURL)
+            .map(url => safeURL(url))
             .filter(Boolean)
     )];
 }
+
 
 // ==========================================
 // LOAD PRODUCT

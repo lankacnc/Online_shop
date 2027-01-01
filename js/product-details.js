@@ -284,7 +284,7 @@ function getCurrentPrice() {
 // ==========================================
 // GET CURRENT STOCK
 // ==========================================
-
+/*
 function getCurrentStock() {
 
     if (!currentProduct) return 0;
@@ -311,7 +311,7 @@ function getCurrentStock() {
         : Infinity;
 
 }
-
+*/
 // ==========================================
 // GET STOCK TEXT
 // ==========================================

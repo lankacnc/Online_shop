@@ -282,33 +282,20 @@ function getCurrentPrice() {
 }
 
 // ==========================================
-// GET CURRENT STOCK
+// GET STOCK TEXT (HIDE STOCK NUMBER)
 // ==========================================
 
-function getCurrentStock() {
+function getStockText() {
 
-    if (!currentProduct) return 0;
+    const stock = getCurrentStock();
 
-    const rawStock = selectedOption
-        ? selectedOption.stock ?? currentProduct.stock
-        : currentProduct.stock;
-
-    // Missing stock field means stock is not specified.
-    // Do not incorrectly mark such products as out of stock.
-
-    if (
-        rawStock === undefined ||
-        rawStock === null ||
-        String(rawStock).trim() === ""
-    ) {
-        return Infinity;
+    if (stock === Infinity) {
+        return "In Stock";
     }
 
-    const stock = Number(rawStock);
-
-    return Number.isFinite(stock)
-        ? Math.max(0, stock)
-        : Infinity;
+    return stock > 0
+        ? "In Stock"
+        : "Out of Stock";
 
 }
 

@@ -25,9 +25,9 @@ body {
     margin: 10px auto;
     padding: 26px;
 
-    background: #1e293b;
-    border: 1px solid #263449;
-    border-radius: 14px;
+    background: #ccdcfc;
+    border: 1px solid #1f2937;
+    border-radius: 15px;
 
     color: #ffffff;
 }
@@ -253,8 +253,8 @@ body {
     margin-top: 25px;
     padding: 18px;
 
-    background: #0f172a;
-    border: 1px solid #334155;
+    background: #ccdcfc;
+    border: 1px solid #1f2937;
     border-radius: 8px;
 
     color: #cbd5e1;

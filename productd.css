@@ -29,7 +29,7 @@ body {
     border: 1px solid #1f2937;
     border-radius: 15px;
 
-    color: #ffffff;
+    color: #111827;
 }
 
 /* PRODUCT IMAGE */
@@ -257,7 +257,7 @@ body {
     border: 1px solid #1f2937;
     border-radius: 8px;
 
-    color: #cbd5e1;
+    color: #111827;
 }
 
 .product-description h3 {
@@ -272,7 +272,7 @@ body {
 
     line-height: 1.8;
     font-size: 14px;
-    color: #d1d5db;
+    color: #111827;
 }
 /* KEY FEATURES */
 

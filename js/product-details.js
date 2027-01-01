@@ -306,16 +306,16 @@ function renderProductDetails() {
 
                 <div class="product-description">
 
-                    <h3>Product Description</h3>
+    <h3>Product Description</h3>
 
-                    <p>
-                        ${escapeHTML(
-                            product.description ||
-                            "No description available."
-                        )}
-                    </p>
+    <div class="description-content">
+        ${escapeHTML(
+            product.description ||
+            "No description available."
+        )}
+    </div>
 
-                </div>
+</div>
 
 
                 <!-- PRODUCT MANUALS -->

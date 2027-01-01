@@ -302,21 +302,7 @@ function renderProductDetails() {
                 </div>
 
 
-                <!-- DESCRIPTION -->
-
-                <div class="product-description">
-
-    <h3>Product Description</h3>
-
-    <div class="description-content">
-        ${escapeHTML(
-            product.description ||
-            "No description available."
-        )}
-    </div>
-
-</div>
-
+               
 
                 <!-- PRODUCT MANUALS -->
 
@@ -425,6 +411,21 @@ function renderProductDetails() {
                     Add To Cart
 
                 </button>
+                 <!-- DESCRIPTION -->
+
+                <div class="product-description">
+
+                   <h3>Product Description</h3>
+
+                   <div class="description-content">
+                    ${escapeHTML(
+                     product.description ||
+                     "No description available."
+                    )}
+                </div>
+
+            </div>
+
 
             </div>
 

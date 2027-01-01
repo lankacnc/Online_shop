@@ -1,4 +1,3 @@
-
 /* ==========================================
    LANKACNC - PROFESSIONAL PRODUCT DETAILS
    Google Sheets + Gallery + Cart + SEO
@@ -282,6 +281,37 @@ function getCurrentPrice() {
 }
 
 // ==========================================
+// GET CURRENT STOCK
+// ==========================================
+
+function getCurrentStock() {
+
+    if (!currentProduct) return 0;
+
+    const rawStock = selectedOption
+        ? selectedOption.stock ?? currentProduct.stock
+        : currentProduct.stock;
+
+    // Missing stock field means stock is not specified.
+    // Do not incorrectly mark such products as out of stock.
+
+    if (
+        rawStock === undefined ||
+        rawStock === null ||
+        String(rawStock).trim() === ""
+    ) {
+        return Infinity;
+    }
+
+    const stock = Number(rawStock);
+
+    return Number.isFinite(stock)
+        ? Math.max(0, stock)
+        : Infinity;
+
+}
+
+// ==========================================
 // GET STOCK TEXT (HIDE STOCK NUMBER)
 // ==========================================
 
@@ -295,24 +325,6 @@ function getStockText() {
 
     return stock > 0
         ? "In Stock"
-        : "Out of Stock";
-
-}
-
-// ==========================================
-// GET STOCK TEXT
-// ==========================================
-
-function getStockText() {
-
-    const stock = getCurrentStock();
-
-    if (stock === Infinity) {
-        return "Stock available";
-    }
-
-    return stock > 0
-        ? `In Stock (${stock} available)`
         : "Out of Stock";
 
 }
@@ -1276,4 +1288,4 @@ function updateProductSEO(product) {
 // START PRODUCT DETAILS
 // ==========================================
 
-loadProductDetails();
+loadProductDetails();                

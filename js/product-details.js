@@ -411,7 +411,15 @@ function renderProductDetails() {
                     Add To Cart
 
                 </button>
-                 <!-- DESCRIPTION -->
+                
+
+            </div>
+
+
+            </div>
+
+        </div>
+         <!-- DESCRIPTION -->
 
                 <div class="product-description">
 
@@ -423,13 +431,6 @@ function renderProductDetails() {
                      "No description available."
                     )}
                 </div>
-
-            </div>
-
-
-            </div>
-
-        </div>
 
     `;
 

@@ -94,6 +94,9 @@ function getProductImages(product) {
 // ==========================================
 
 async function loadProductDetails() {
+   showProductLoading();
+
+const products = await getLankaCNCProducts();
 
     try {
 
@@ -105,8 +108,31 @@ async function loadProductDetails() {
             throw new Error("Product container not found.");
         }
 
-        productContainer.innerHTML =
-            "<p>Loading product details...</p>";
+        // ==========================================
+// SHOW PRODUCT LOADING ANIMATION
+// ==========================================
+
+function showProductLoading() {
+
+    productContainer.innerHTML = `
+
+        <div class="product-loading">
+
+            <div class="loading-spinner"></div>
+
+            <h3>Loading Product Details</h3>
+
+            <p>Please wait while we load product information...</p>
+
+            <div class="loading-progress">
+                <span></span>
+            </div>
+
+        </div>
+
+    `;
+
+}
 
         const products = await getLankaCNCProducts();
 

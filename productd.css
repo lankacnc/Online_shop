@@ -21,24 +21,44 @@ input,
 select {
     font: inherit;
 }
+/* Footer */
+footer {
+    margin-top: 20px;
+    margin-bottom: 0;
+}
 
+/* Prevent unnecessary bottom space */
+html,
+body {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Remove empty space after product section */
+main {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
 /* ==========================================
    LOADING ANIMATION
 ========================================== */
 
+/* Loading Section */
 .product-loading {
     width: 100%;
-    min-height: 400px;
+    min-height: 300px;
+    height: auto;
+    margin: 0 auto;
+    padding: 40px 15px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 40px 20px;
-    background: #111827;
-    border-radius: 12px;
-}
 
+    background: #111827;
+    box-sizing: border-box;
+}
 .loading-spinner {
     width: 55px;
     height: 55px;
